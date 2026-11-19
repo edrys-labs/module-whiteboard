@@ -27,11 +27,11 @@ The module is shown in every room (`show-in: *`). To draw together, tick **synch
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `synchronize` | boolean | `false` | Share one board across all peers in the room, drawn on together in real time. Without it, each peer draws on their own board, which is not kept across a reload. |
+| `synchronize` | boolean | `false` | Share one board across all peers in the room, drawn on together in real time. Without it, each peer draws on their own board, kept in their browser (see [Where the drawings are kept](#where-the-drawings-are-kept)). |
 
 The setting is read from the general `config` only, so everyone in the room either shares the board or nobody does. The settings form saves `false` for a checkbox you leave unticked: **drawing together needs `synchronize: true`**.
 
-A badge in the top-right corner of the board says which mode is on: *Shared with this room* or *Only you see this board*.
+A badge in the top-right corner of the board says which mode is on: *Shared with this room* or *Only you see this board*. It reads *Only you · not saved in this browser* when the browser refuses to keep a board of your own (storage full or blocked).
 
 ## Role behavior
 
@@ -40,6 +40,8 @@ Teachers, students and stations all get the same board and the same tools. There
 ## Where the drawings are kept
 
 With `synchronize`, the board lives in the room's Edrys state and travels between the peers of the class like every other module's state. It is not sent to excalidraw.com or any other server. Peers who join later, or reload the page, get the board as it is. It lasts as long as the class's state does.
+
+Without `synchronize`, each person's board is saved in their own browser, once per class and room, so a reload or a room change does not lose it. It stays in that browser only: another device or a private window starts with an empty board. Only the shapes are saved, not pasted images: they would soon fill the browser's storage, so they are gone after a reload.
 
 The module uses these keys in the room's state:
 

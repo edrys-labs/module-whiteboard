@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Excalidraw } from '@excalidraw/excalidraw'
+import { Excalidraw, hashElementsVersion } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import { bindBoard, boardContent, sharePointer } from './sync'
 
@@ -67,10 +67,16 @@ function roomState() {
 const darkScheme = matchMedia('(prefers-color-scheme: dark)')
 const theme = () => document.documentElement.dataset.theme || (darkScheme.matches ? 'dark' : 'light')
 
-/** Whether the board is shared, shown in Excalidraw's top-right corner. */
-function syncBadge(sync) {
-  const label = sync ? 'Shared with this room' : 'Only you see this board'
-  return () => createElement('span', { className: 'sync-badge', 'data-sync': sync ? 'shared' : 'local' }, label)
+/**
+ * Whether the board is shared, shown in Excalidraw's top-right corner. `unsaved()` says
+ * whether the browser refused to keep a local board.
+ */
+function syncBadge(sync, unsaved = () => false) {
+  return () => {
+    const label = sync ? 'Shared with this room' : unsaved() ? 'Only you · not saved in this browser' : 'Only you see this board'
+    const state = sync ? 'shared' : unsaved() ? 'unsaved' : 'local'
+    return createElement('span', { className: 'sync-badge', 'data-sync': state, role: 'status' }, label)
+  }
 }
 
 /**
@@ -81,21 +87,81 @@ function mount(props) {
   status.hidden = true
   container.hidden = false
   const root = createRoot(container)
+  // reads `props` on every render, so a caller may change a prop and render again
   const render = () => root.render(createElement(Excalidraw, { theme: theme(), ...props }))
   render()
   Edrys.onTheme?.(render)
   darkScheme.addEventListener('change', render)
+  return render
+}
+
+// Without synchronize, the drawing is kept in this person's browser (per class and
+// room, by Edrys.setItem), so a reload or a room change does not lose it. Elements
+// only: pasted images would soon fill the browser's storage (about 5 MB), so image
+// elements are left out and do not come back after a reload.
+const LOCAL_KEY = 'whiteboard-local'
+
+const keptElements = (elements) => elements.filter((e) => !e.isDeleted && e.type !== 'image')
+
+function savedElements() {
+  try {
+    const saved = JSON.parse(Edrys.getItem(LOCAL_KEY))
+    if (Array.isArray(saved)) return saved
+  } catch (error) {
+    console.warn('Could not restore the local board:', error)
+  }
+  return []
 }
 
 /** A board of this peer's own: nothing is shared. */
 function mountLocal() {
-  mount({
-    renderTopRightUI: syncBadge(false),
+  const initial = savedElements()
+  let saved = hashElementsVersion(initial)
+  let unsaved = false
+  let pending = null
+  let timer
+
+  const save = () => {
+    clearTimeout(timer)
+    if (!pending) return
+    const elements = pending
+    pending = null
+    let failed = false
+    try {
+      Edrys.setItem(LOCAL_KEY, JSON.stringify(elements))
+    } catch (error) {
+      console.warn('Could not save the local board:', error)
+      failed = true
+    }
+    if (failed !== unsaved) {
+      unsaved = failed
+      // a new function, so Excalidraw (memoized on its props) draws the badge again
+      props.renderTopRightUI = syncBadge(false, () => unsaved)
+      render()
+    }
+  }
+  // a reload within the debounce still keeps the last stroke
+  addEventListener('pagehide', save)
+
+  const props = {
+    initialData: { elements: initial },
+    renderTopRightUI: syncBadge(false, () => unsaved),
+    // onChange also fires on every pointer move: save only when the drawing changed
+    onChange: (elements) => {
+      const kept = keptElements(elements)
+      const version = hashElementsVersion(kept)
+      if (version === saved) return
+      saved = version
+      pending = kept
+      clearTimeout(timer)
+      timer = setTimeout(save, 500)
+    },
     excalidrawAPI: (api) => {
       // the e2e tests (edrys-module-tests) read the scene through it
       window.excalidrawAPI = api
     },
-  })
+  }
+  const render = mount(props)
 }
 
 /** The room's board, drawn on together. */

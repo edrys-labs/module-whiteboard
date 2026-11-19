@@ -10,6 +10,8 @@
   --ok-pill: #e4f8e7;
   --on-ok-pill: #005725;
   --ok: #399d57;
+  --warn-pill: #fee5b3;
+  --on-warn-pill: #5d3904;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +23,8 @@
     --pill-dot: #9aa3b0;
     --ok-pill: #1f4127;
     --on-ok-pill: #a8ebb5;
+    --warn-pill: #523709;
+    --on-warn-pill: #fde1a7;
   }
 }
 
@@ -32,6 +36,8 @@
   --pill-dot: #9aa3b0;
   --ok-pill: #1f4127;
   --on-ok-pill: #a8ebb5;
+  --warn-pill: #523709;
+  --on-warn-pill: #fde1a7;
 }
 
 html,
@@ -78,6 +84,15 @@ body {
 }
 .sync-badge[data-sync='shared']::before {
   background: var(--ok);
+}
+
+/* local board the browser refused to keep */
+.sync-badge[data-sync='unsaved'] {
+  background: var(--warn-pill);
+  color: var(--on-warn-pill);
+}
+.sync-badge[data-sync='unsaved']::before {
+  background: currentColor;
 }
 
 #status {
