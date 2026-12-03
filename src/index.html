@@ -10,6 +10,10 @@
       name="description"
       content="Collaborative whiteboard for Edrys classrooms, one board per room, built on Excalidraw.<br/>For more information visit: <a href='https://github.com/edrys-labs/module-whiteboard' target='_blank'>https://github.com/edrys-labs/module-whiteboard</a>"
     />
+    <meta name="description" lang="de" content="Gemeinsames Whiteboard für Edrys-Klassenräume, ein Board pro Raum, auf Basis von Excalidraw.<br/>Mehr Informationen: <a href='https://github.com/edrys-labs/module-whiteboard' target='_blank'>https://github.com/edrys-labs/module-whiteboard</a>" />
+    <meta name="description" lang="uk" content="Спільна дошка для класів Edrys, одна дошка на кімнату, на основі Excalidraw.<br/>Докладніше: <a href='https://github.com/edrys-labs/module-whiteboard' target='_blank'>https://github.com/edrys-labs/module-whiteboard</a>" />
+    <meta name="description" lang="ar" content="سبورة تعاونية لفصول Edrys، سبورة واحدة لكل غرفة، مبنية على Excalidraw.<br/>لمزيد من المعلومات: <a href='https://github.com/edrys-labs/module-whiteboard' target='_blank'>https://github.com/edrys-labs/module-whiteboard</a>" />
+    <meta name="description" lang="es" content="Pizarra colaborativa para las aulas de Edrys, una pizarra por sala, basada en Excalidraw.<br/>Más información: <a href='https://github.com/edrys-labs/module-whiteboard' target='_blank'>https://github.com/edrys-labs/module-whiteboard</a>" />
 
     <meta name="show-in" content="*" />
 
@@ -19,7 +23,14 @@
         'config': {
           'synchronize': {
             'type': 'boolean',
-            'hint': 'Share one board across all peers in the room, drawn on together in real time; otherwise each peer draws on their own board'
+            'label': { 'en': 'Synchronize', 'de': 'Synchronisieren', 'uk': 'Синхронізувати', 'ar': 'مزامنة', 'es': 'Sincronizar' },
+            'hint': {
+              'en': 'Share one board across all peers in the room, drawn on together in real time; otherwise each peer draws on their own board',
+              'de': 'Ein Board für alle im Raum, auf dem gemeinsam in Echtzeit gezeichnet wird; sonst zeichnet jede Person auf einem eigenen Board',
+              'uk': 'Одна дошка для всіх у кімнаті, на якій малюють разом у реальному часі; інакше кожен малює на власній дошці',
+              'ar': 'سبورة واحدة مشتركة بين جميع من في الغرفة يرسمون عليها معًا في الوقت الفعلي؛ وإلا يرسم كل شخص على سبورته الخاصة',
+              'es': 'Una pizarra compartida por todos en la sala, en la que se dibuja a la vez en tiempo real; si no, cada persona dibuja en su propia pizarra'
+            }
           },
         },
       }"

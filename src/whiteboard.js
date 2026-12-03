@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Excalidraw, hashElementsVersion } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import { bindBoard, boardContent, sharePointer } from './sync'
+import { language, t } from './i18n'
 
 // awareness of the room (Edrys.getState): pointers, selections and names
 const AWARENESS = 'whiteboard'
@@ -22,12 +23,26 @@ window.EXCALIDRAW_ASSET_PATH = new URL('./', location.href).href
 const status = document.getElementById('status')
 const container = document.getElementById('board')
 
+// Excalidraw's own locale for each language, so its menus and tools follow too
+const EXCALIDRAW_LANG = { de: 'de-DE', uk: 'uk-UA', ar: 'ar-SA', es: 'es-ES' }
+
+// the error on screen, drawn again when the language changes
+let failed = null
+
+function drawStatus() {
+  status.textContent = failed ? t('error', { error: failed.message || failed }) : t('loading')
+}
+
 function showError(error) {
   console.error(error)
-  status.textContent = `Could not open the whiteboard: ${error.message || error}`
+  failed = error
+  drawStatus()
   status.hidden = false
   container.hidden = true
 }
+
+drawStatus()
+Edrys.onLanguage?.(drawStatus)
 
 // Edrys leaves a config that isn't JSON as a string, and the settings form
 // saves blank fields as '': both fall back to the defaults.
@@ -73,25 +88,31 @@ const theme = () => document.documentElement.dataset.theme || (darkScheme.matche
  */
 function syncBadge(sync, unsaved = () => false) {
   return () => {
-    const label = sync ? 'Shared with this room' : unsaved() ? 'Only you · not saved in this browser' : 'Only you see this board'
     const state = sync ? 'shared' : unsaved() ? 'unsaved' : 'local'
-    return createElement('span', { className: 'sync-badge', 'data-sync': state, role: 'status' }, label)
+    return createElement('span', { className: 'sync-badge', 'data-sync': state, role: 'status' }, t(state))
   }
 }
 
 /**
  * Show the editor. Excalidraw sizes itself to the container when it mounts, so show it first.
- * Its theme is a prop: render again with the same props when the classroom's theme changes.
+ * Its theme and language are props: render again with the same props when the classroom's
+ * theme or the user's language changes. Neither touches the drawing.
  */
 function mount(props) {
   status.hidden = true
   container.hidden = false
   const root = createRoot(container)
   // reads `props` on every render, so a caller may change a prop and render again
-  const render = () => root.render(createElement(Excalidraw, { theme: theme(), ...props }))
+  const render = () =>
+    root.render(createElement(Excalidraw, { theme: theme(), langCode: EXCALIDRAW_LANG[language()] || 'en', ...props }))
   render()
   Edrys.onTheme?.(render)
   darkScheme.addEventListener('change', render)
+  Edrys.onLanguage?.(() => {
+    // a new function, so Excalidraw (memoized on its props) draws the badge again
+    props.renderTopRightUI = props.renderTopRightUI.bind(null)
+    render()
+  })
   return render
 }
 
